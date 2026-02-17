@@ -1,13 +1,10 @@
 import socket  # noqa: F401
+import threading
 from writer import generate_body
 from parser import parse_request, parse_headers
 
-def main():
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    # print("Logs from your program will appear here!")
 
-    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    sock, adr = server_socket.accept() # wait for client
+def handle_client(sock):
     data = sock.recv(1024).decode()
     path = parse_request(data)
     if path[1] == "":
@@ -19,6 +16,14 @@ def main():
         sock.send(generate_body(headers["User-Agent"]))
     else:
         sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
+    sock.close()
+
+
+def main():
+    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
+    while True:
+        sock, adr = server_socket.accept()
+        threading.Thread(target=handle_client, args=(sock,)).start()
 
 if __name__ == "__main__":
     main()

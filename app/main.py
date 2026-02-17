@@ -12,16 +12,17 @@ def handle_client(sock, dir):
         if result is None:
             break
         method, path, version, headers, body_part = result
+        connection_close = headers.get("Connection", "").lower() == "close"
         path_split = path.split("/")
         if path_split[1] == "":
             sock.send(b"HTTP/1.1 200 OK\r\n\r\n")
         elif path_split[1] == "echo":
             if "Accept-Encoding" in headers and "gzip" in headers["Accept-Encoding"].split(", "):
-                sock.send(generate_body(path_split[2], content_compression="gzip"))
+                sock.send(generate_body(path_split[2], content_compression="gzip", include_connection_close=connection_close))
             else:
-                sock.send(generate_body(path_split[2]))
+                sock.send(generate_body(path_split[2], include_connection_close=connection_close))
         elif path_split[1] == "user-agent":
-            sock.send(generate_body(headers["User-Agent"]))
+            sock.send(generate_body(headers["User-Agent"], include_connection_close=connection_close))
         elif path_split[1] == "files":
             if method == "POST":
                 file_path = os.path.join(dir, path_split[2])
@@ -34,12 +35,12 @@ def handle_client(sock, dir):
                 if os.path.isfile(file_path):
                     with open(file_path, "r") as f:
                         content = f.read()
-                    sock.send(generate_body(content, 'application/octet-stream'))
+                    sock.send(generate_body(content, 'application/octet-stream', include_connection_close=connection_close))
                 else:
                     sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
         else:
             sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
-        if headers.get("Connection", "").lower() == "close":
+        if connection_close:
             break
     sock.close()
 

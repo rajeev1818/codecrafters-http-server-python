@@ -12,7 +12,10 @@ def handle_client(sock, dir):
     if path_split[1] == "":
         sock.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path_split[1] == "echo":
-        sock.send(generate_body(path_split[2]))
+        if "Accept-Encoding" in headers:
+            sock.send(generate_body(headers["Accept-Encoding"], content_compression="gzip"))
+        else:
+            sock.send(generate_body(path_split[2]))
     elif path_split[1] == "user-agent":
         sock.send(generate_body(headers["User-Agent"]))
     elif path_split[1] == "files":

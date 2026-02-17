@@ -23,6 +23,7 @@ def handle_client(sock, dir):
             with open(file_path, "r") as f:
                 content = f.read()
             sock.send(generate_body(content, 'application/octet-stream'))
+        sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
     else:
         sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
     sock.close()

@@ -23,7 +23,8 @@ def handle_client(sock, dir):
             with open(file_path, "r") as f:
                 content = f.read()
             sock.send(generate_body(content, 'application/octet-stream'))
-        sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
+        else:
+            sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
     else:
         sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
     sock.close()
@@ -31,6 +32,7 @@ def handle_client(sock, dir):
 
 def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
+    dir = ""
     if "--directory" in sys.argv:
         dir = sys.argv[sys.argv.index("--directory") + 1]
     while True:

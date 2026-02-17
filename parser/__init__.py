@@ -1,1 +1,1 @@
-from .parser import parse_request, parse_headers, parse_request
+from .parser import parse_request, parse_headers

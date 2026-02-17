@@ -26,12 +26,6 @@ def parse_request(sock):
     return method, path, version, headers, body_part
 
 
-
-def parse_request(request: str) -> str:
-    path = request.split(" ")[1]
-    return path.split("/")
-
-
 def parse_headers(request: str) -> dict:
     lines = request.split("\r\n")
     headers = {}

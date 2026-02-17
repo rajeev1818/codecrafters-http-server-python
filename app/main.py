@@ -1,7 +1,7 @@
 import socket  # noqa: F401
 import threading
 from writer import generate_body
-from parser import parse_request, parse_headers, parse_request
+from parser import parse_request
 import os
 import sys
 

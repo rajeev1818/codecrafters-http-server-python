@@ -13,7 +13,7 @@ def main():
     if path[1] == "":
         sock.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path[1] == "echo":
-        sock.send(generate_body(path[2:]))
+        sock.send(generate_body(path[2]))
     else:
         sock.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
 

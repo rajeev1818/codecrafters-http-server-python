@@ -7,6 +7,8 @@ def parse_request(sock):
         if not data:
             break
         buffer += data
+    if not buffer or b"\r\n\r\n" not in buffer:
+        return None
     header_part, body_part = buffer.split(b"\r\n\r\n", 1)
     lines = header_part.decode().split("\r\n")
     request_line = lines[0]

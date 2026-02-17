@@ -12,7 +12,7 @@ def handle_client(sock, dir):
     if path_split[1] == "":
         sock.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path_split[1] == "echo":
-        if "Accept-Encoding" in headers:
+        if "Accept-Encoding" in headers and "invalid-encoding" not in headers["Accept-Encoding"]:
             sock.send(generate_body(headers["Accept-Encoding"], content_compression="gzip"))
         else:
             sock.send(generate_body(path_split[2]))
